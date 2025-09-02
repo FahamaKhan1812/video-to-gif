@@ -1,23 +1,35 @@
+using MediaJobs.Worker.Interfaces;
+
 namespace MediaJobs.Worker
 {
-    public class Worker : BackgroundService
+    public class Worker(
+        ILogger<Worker> logger,
+        IServiceScopeFactory scopeFactory
+    ) : BackgroundService
     {
-        private readonly ILogger<Worker> _logger;
-
-        public Worker(ILogger<Worker> logger)
-        {
-            _logger = logger;
-        }
+        private readonly ILogger<Worker> _logger = logger;
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             while (!stoppingToken.IsCancellationRequested)
             {
-                if (_logger.IsEnabled(LogLevel.Information))
+                using var scope = scopeFactory.CreateScope();
+                var videoService = scope.ServiceProvider.GetRequiredService<IVideoProcessingService>();
+
+                var job = await videoService.TryReserveNextPendingJobAsync(stoppingToken);
+                if (job is not null)
                 {
-                    _logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
+                    // input video absolute path
+                    var inputPath = job.FilePath!;
+                    await videoService.MarkJobStartedAsync(job.Id, stoppingToken);
+                    // Convert video → GIF
+                    var gifPath = await videoService.ConvertVideoToGifAsync(inputPath, stoppingToken);
+                    await videoService.MarkJobCompletedAsync(job.Id, gifPath, stoppingToken);
                 }
-                await Task.Delay(1000, stoppingToken);
+                else
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(10), stoppingToken);
+                }
             }
         }
     }

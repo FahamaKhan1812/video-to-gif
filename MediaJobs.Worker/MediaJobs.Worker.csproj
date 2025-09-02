@@ -12,6 +12,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.18" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.18" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.11" /> <!-- if you're using Postgres -->
+  </ItemGroup>
+  
+  <ItemGroup>
     <ProjectReference Include="..\MediaJobs.Infrastructure\MediaJobs.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Repositories\" />
+    <Folder Include="Workers\" />
   </ItemGroup>
 </Project>
