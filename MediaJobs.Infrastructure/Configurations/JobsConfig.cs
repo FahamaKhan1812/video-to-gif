@@ -8,13 +8,7 @@ public class JobsConfig : BaseEntityTypeConfiguration<Job>
     protected override void ConfigureEntity(EntityTypeBuilder<Job> builder)
     {
         builder.ToTable("Jobs");
-
-        // Relationships
-        builder.HasOne(j => j.MediaFile)
-               .WithOne(m => m.Job)
-               .HasForeignKey<Job>(j => j.MediaFileId)
-               .OnDelete(DeleteBehavior.Cascade);
-
+      
         // Enum mapping
         builder.Property(j => j.Status)
                .HasConversion<int>() // store as int
@@ -26,5 +20,7 @@ public class JobsConfig : BaseEntityTypeConfiguration<Job>
 
         builder.Property(j => j.OutputFilePath)
                .HasMaxLength(500);
+        
+        builder.HasIndex(j => j.MediaFileId);
     }
 }

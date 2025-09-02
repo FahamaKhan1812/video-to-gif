@@ -1,17 +1,17 @@
-﻿using MediaJobs.Domain.Enums;
+﻿using MediaJobs.Common.Enums;
 
 namespace MediaJobs.Domain.Entities;
 
-public sealed class Job : BaseEntity
+public class Job : BaseEntity
 {
-    public Guid MediaFileId { get; set; }
-    public MediaFile MediaFile { get; set; } = default!;
 
     public JobStatus Status { get; set; } = JobStatus.Pending;
-    public string? ErrorMessage { get; set; }               // In case FFmpeg fails
+    public string? ErrorMessage { get; set; }
     public DateTime? StartedAt { get; set; }
     public DateTime? CompletedAt { get; set; }
-
-    // Output (e.g. generated GIF, compressed file, etc.)
     public string? OutputFilePath { get; set; }
+ 
+    // one-to-one: Job depends on MediaFile
+    public Guid MediaFileId { get; set; }
+    public virtual MediaFile? MediaFile { get; set; } = null;
 }

@@ -66,6 +66,9 @@ namespace MediaJobs.Infrastructure.Migrations
 
                     b.HasIndex("IsDeleted");
 
+                    b.HasIndex("MediaFileId")
+                        .IsUnique();
+
                     b.ToTable("Jobs", (string)null);
                 });
 
@@ -102,9 +105,6 @@ namespace MediaJobs.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
-                    b.Property<Guid?>("JobId")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("ThumbnailPath")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -118,26 +118,23 @@ namespace MediaJobs.Infrastructure.Migrations
 
                     b.HasIndex("IsDeleted");
 
-                    b.HasIndex("JobId")
-                        .IsUnique();
-
                     b.ToTable("MediaFiles", (string)null);
-                });
-
-            modelBuilder.Entity("MediaJobs.Domain.Entities.MediaFile", b =>
-                {
-                    b.HasOne("MediaJobs.Domain.Entities.Job", "Job")
-                        .WithOne("MediaFile")
-                        .HasForeignKey("MediaJobs.Domain.Entities.MediaFile", "JobId")
-                        .OnDelete(DeleteBehavior.Cascade);
-
-                    b.Navigation("Job");
                 });
 
             modelBuilder.Entity("MediaJobs.Domain.Entities.Job", b =>
                 {
-                    b.Navigation("MediaFile")
+                    b.HasOne("MediaJobs.Domain.Entities.MediaFile", "MediaFile")
+                        .WithOne("Job")
+                        .HasForeignKey("MediaJobs.Domain.Entities.Job", "MediaFileId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("MediaFile");
+                });
+
+            modelBuilder.Entity("MediaJobs.Domain.Entities.MediaFile", b =>
+                {
+                    b.Navigation("Job");
                 });
 #pragma warning restore 612, 618
         }

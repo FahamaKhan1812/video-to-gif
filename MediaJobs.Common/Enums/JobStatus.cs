@@ -1,4 +1,4 @@
-﻿namespace MediaJobs.Domain.Enums;
+﻿namespace MediaJobs.Common.Enums;
 
 public enum JobStatus
 {
